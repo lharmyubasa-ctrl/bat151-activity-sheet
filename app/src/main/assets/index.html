@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAT 151 Lab activity sheet</title>
+<meta name="claude:search" content="A laboratory activity sheet for scoring students by criteria, organised by class section. The teacher sets up each lab activity with its own rubric criteria and points, then taps a rating level (such as Excellent, Good, Fair, Poor) or types each student's score per criterion and a short feedback note, with totals updating as they go. Names can be shown in a random order for each activity. A summary tab adds up every activity and the lab share of the final grade. Also called a rubric score sheet, class record or lab gradebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4f6,#0f1215);--card:light-dark(#fff,#181c20);--ink:light-dark(#111418,#eceff2);--mute:light-dark(#5b6470,#98a2ad);
+--line:light-dark(#dde2e7,#2b3137);--soft:light-dark(#f6f8f9,#1e2328);--hi:light-dark(#eef1f4,#232a30);
+--bar:#0a4a24;--barInk:#f2f7f1;--barMute:#b3d0bb;--green:light-dark(#0b6b31,#38a862);--greenDk:light-dark(#08551f,#4cc076);--gold:#f5b800;--goldSoft:light-dark(#fff6d6,#3a3010);--red:#e8251a;--redSoft:light-dark(#fdecea,#3a1513);
+--shadow:0 1px 2px rgb(16 24 32/.06),0 2px 8px rgb(16 24 32/.05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
+.scroll{overflow-x:auto}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button,input,select,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;box-shadow:0 1px 1px rgb(16 24 32/.04);transition:background .12s,border-color .12s}
+button:hover:not(:disabled){background:var(--hi);border-color:light-dark(#c8cfd6,#3a424a)}
+button.pri{background:var(--green);color:#fff;border-color:var(--green)}
+button.pri:hover:not(:disabled){background:var(--greenDk);border-color:var(--greenDk)}
+button.red{border-color:var(--red);color:var(--red);background:var(--card)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+input,select,textarea{font-size:16px;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+input:focus,select:focus,textarea:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+/* app bar */
+header{border-bottom:4px solid var(--gold);background:var(--bar);color:var(--barInk);padding:0 max(16px,calc((100% - 1240px)/2))}
+.top{display:flex;gap:12px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:9px;background:var(--gold);display:grid;place-items:center;flex:none}
+.logo svg{width:22px;height:22px;stroke:#0a4a24;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:20px;line-height:1.15;margin:0;color:#fff}
+.sub{color:var(--mute);margin:2px 0 0;font-size:14px}
+header .sub{color:var(--barMute);font-size:13px}
+.tools{display:flex;align-items:center;gap:10px}
+#status{font-size:13px;color:var(--barMute);display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid #2b7046;border-radius:99px;white-space:nowrap}
+#status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
+#status.bad{color:#ffb4ae}#status.bad::before{background:var(--red)}
+header #setBtn{background:transparent;border-color:#2b7046;color:var(--barInk);box-shadow:none}
+header #setBtn:hover{background:#0f5c2f}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin:0 -4px}
+.tabs button{flex:none;border:0;border-radius:0;background:transparent;color:var(--barMute);font-weight:600;box-shadow:none;min-height:44px;padding:0 14px;border-bottom:3px solid transparent}
+.tabs button:hover:not(:disabled){background:#0f5c2f;color:#fff}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--gold)}
+.tabs .add{color:var(--barMute);font-weight:500}
+/* page */
+main{padding:22px max(16px,calc((100% - 1240px)/2)) 60px}
+.acts{display:flex;gap:4px;overflow-x:auto;margin-bottom:18px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.acts:empty{display:none}
+.acts button{flex:none;border:0;box-shadow:none;font-weight:500;color:var(--mute);background:transparent;min-height:36px}
+.acts button[aria-pressed=true]{background:var(--green);color:#fff;font-weight:600}
+.acts .sumb{margin-left:auto}
+.ah{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.ah h2{font-size:clamp(22px,3.4vw,30px);line-height:1.1;margin:0}
+.ah .row{gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);padding:2px;gap:2px}
+.seg button{border:0;border-radius:6px;font-weight:500;box-shadow:none;min-height:34px;color:var(--mute);background:transparent}
+.seg button[aria-pressed=true]{background:var(--goldSoft);color:var(--ink);font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.strip:empty{display:none}
+.strip div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+.strip b{display:block;font:700 28px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.strip span{font-size:13px;color:var(--mute)}
+.strip .warn{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.strip .warn b{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.search{position:relative;flex:1 1 220px;max-width:340px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.search input{width:100%;padding-left:36px}
+.bar .sp{flex:1}
+.grp{display:inline-flex;gap:6px;flex-wrap:wrap}
+/* table */
+#wrap>table{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:0;text-align:center;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+thead th{background:var(--soft);font-weight:600;font-size:13px;color:var(--mute);padding:10px 8px;position:sticky;top:0;z-index:2;vertical-align:bottom}
+th.cr{min-width:88px;max-width:150px;white-space:normal;line-height:1.25;color:var(--ink)}
+th small{display:block;color:var(--mute);font-weight:500;margin-top:2px}
+th.link{cursor:pointer}
+th.link:hover{background:var(--hi);text-decoration:underline}
+th.fb,td.fb{min-width:200px}
+.nm{text-align:left;padding:8px 12px;position:sticky;left:0;background:var(--card);z-index:1;min-width:190px;white-space:normal;font-weight:500}
+thead .nm{background:var(--soft);z-index:3}
+.no{color:var(--mute);width:40px;font-size:12px}
+tbody tr:hover td{background:var(--soft)}
+td.sc input{width:100%;min-width:64px;border:0;border-radius:0;text-align:center;background:transparent;min-height:42px;padding:4px;box-shadow:none}
+td.sc input:focus{background:var(--goldSoft);box-shadow:inset 0 0 0 2px var(--green)}
+td.sc input.over{color:var(--red);font-weight:700;background:var(--redSoft)}
+td.sc input.note{text-align:left;padding:4px 10px}
+td.out{padding:8px 10px;font-variant-numeric:tabular-nums}
+td.tot,td.lab{font-weight:700}
+td.part{color:var(--mute);font-style:italic}
+td.fail{color:var(--red);font-weight:600}
+tfoot td{background:var(--soft);padding:10px 8px;font-size:13px;color:var(--mute);border-bottom:0;border-top:1px solid var(--line)}
+tfoot .nm{background:var(--soft)}
+.rm{border:0;min-height:28px;padding:0 6px;color:var(--mute);background:none;font-size:18px;line-height:1;float:right;box-shadow:none;opacity:0}
+tr:hover .rm,.rm:focus-visible{opacity:1}
+.rm:hover{color:var(--red)}
+@media(hover:none){.rm{opacity:1}}
+.empty{background:var(--card);border:1px dashed light-dark(#c3cad1,#3a424a);border-radius:12px;padding:40px 24px;text-align:center;color:var(--mute)}
+.empty p{margin:0 0 14px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+/* tap view */
+.tap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+@media(max-width:820px){.tap{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px;background:var(--card);box-shadow:var(--shadow)}
+.ch{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.ch h3{font-size:clamp(22px,3.4vw,28px);line-height:1.1;margin:4px 0 0}
+.tt{text-align:right}.tt b{color:var(--green);font:700 38px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.tt span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.crit{display:grid;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.cn2{display:flex;justify-content:space-between;gap:8px;font-size:15px}.cn2 span{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lvs{display:flex;flex-wrap:wrap;gap:6px}
+.lv{flex:1 1 96px;min-height:56px;display:grid;place-content:center;gap:1px;line-height:1.15;font-weight:600;background:var(--soft);box-shadow:none}
+.lv small{font-weight:500;color:var(--mute);font-size:12px}
+.lv[aria-pressed=true],.lv[aria-pressed=true]:hover:not(:disabled){background:var(--green);color:#fff;border-color:var(--green)}
+.lv[aria-pressed=true] small{color:inherit;opacity:.8}
+.fbl{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}.fbl textarea{min-height:64px;resize:vertical;color:var(--ink);font-weight:400}
+.slist{display:grid;gap:2px;max-height:75vh;overflow:auto;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.sl{display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;border-left:3px solid transparent;border-radius:6px;font-weight:500;min-height:40px;box-shadow:none;background:transparent}
+.sl[aria-current=true]{background:var(--goldSoft);border-left-color:var(--gold);font-weight:700}
+.sl b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl b.part{color:var(--mute);font-style:italic}
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(500px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 24px 64px rgb(0 0 0/.3)}
+dialog::backdrop{background:rgb(10 12 15/.55)}
+dialog form{padding:24px;display:grid;gap:14px}
+dialog h2{margin:0;font-size:22px}
+dialog label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+dialog label input,dialog label select,dialog label textarea{color:var(--ink);font-weight:400}
+dialog textarea{min-height:180px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+dialog .row:last-child{border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+.row .sp{flex:1}
+.row.left{justify-content:flex-start;align-items:center}
+dialog .row.left{border-top:0;padding-top:0;margin-top:0}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.lbl{font-size:13px;display:block;margin-bottom:8px;color:var(--mute)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 80px 36px;gap:6px;margin-bottom:6px;align-items:center}
+.bk{border-top:1px solid var(--line);padding-top:14px}
+.crow .rm{float:none;min-height:40px;opacity:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--bar);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast,button{transition:none}}
+@media(max-width:600px){table{font-size:13px}.nm{min-width:140px}.bar .grp{width:100%}.search{max-width:none}header .sub{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg></div>
+      <div>
+        <h1>BAT 151 Lab activity sheet</h1>
+        <p class="sub">Score each lab activity by criteria, section by section</p>
+      </div>
+    </div>
+    <div class="tools">
+      <div id="status">Loading…</div>
+      <button id="setBtn" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+</header>
+<main>
+  <nav class="acts" id="acts" aria-label="Activities"></nav>
+  <div id="ahead"></div>
+  <div class="strip" id="strip"></div>
+  <div class="bar">
+    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Find a student" aria-label="Find a student"></label>
+    <div class="grp">
+      <button id="addAct" class="pri"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New activity</button>
+      <button id="addStu"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>Add students</button>
+    </div>
+    <span class="sp"></span>
+    <div class="grp">
+      <button id="undo" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
+      <button id="exp"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export CSV</button>
+      <button id="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy table</button>
+      <button id="secMenu"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Section</button>
+    </div>
+  </div>
+  <div class="scroll" id="wrap"></div>
+  <p class="note" id="note"></p>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=(n,d=1)=>Number.isFinite(n)?(Math.round(n*10**d)/10**d).toString():'–';
+const isNum=v=>typeof v==='number'&&Number.isFinite(v);
+
+let db=null, mode='loading';
+let sections={};
+const DEF_LV=[{name:'Excellent',pct:100},{name:'Good',pct:75},{name:'Fair',pct:50},{name:'Poor',pct:25}];
+let settings={weight:40,base:0,passing:75,blank:'skip',levels:DEF_LV};
+const levels=()=>Array.isArray(settings.levels)&&settings.levels.length?settings.levels:DEF_LV;
+let gmode={}, curStu={};
+let cur=null, view={}, query='', undoStack=[];
+const dirty=new Set(), saving=new Set(), timers={};
+let pendingRender=false;
+
+const DEF_CRIT=[['Procedure and technique',15],['Data and observations',15],['Analysis and conclusion',15],['Neatness and timeliness',5]];
+const LS='bat151-gradesheet-v1';
+const st=$('#status');
+function status(t,bad){st.textContent=t;st.className=bad?'bad':''}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+const sorted=()=>Object.entries(sections).sort((a,b)=>(a[1].created||0)-(b[1].created||0));
+const sec=()=>sections[cur];
+const crits=a=>a.crit&&a.crit.length?a.crit:[{id:'_',name:'Score',max:a.max||0}];
+const actMax=a=>crits(a).reduce((x,c)=>x+(+c.max||0),0);
+function cell(s,sid,aid){const v=((s.scores||{})[sid]||{})[aid];if(isNum(v))return{_:v};return v&&typeof v==='object'?v:{}}
+function actScore(s,sid,a){
+  const c=cell(s,sid,a.id);let t=0,n=0;
+  for(const k of crits(a)){if(isNum(c[k.id])){t+=c[k.id];n++}}
+  return {t,n,done:n===crits(a).length,any:n>0,note:c.note||''};
+}
+function curView(){const s=sec();if(!s)return null;let v=view[cur];if(v!=='sum'&&!(s.acts||[]).some(a=>a.id===v))v=(s.acts||[])[0]?.id||'sum';view[cur]=v;return v}
+const curAct=()=>{const v=curView();return v&&v!=='sum'?sec().acts.find(a=>a.id===v):null};
+
+/* ---------- grading math (summary) ---------- */
+function calc(s,p){
+  let raw=0,pos=0;
+  for(const a of s.acts||[]){
+    const r=actScore(s,p.id,a);
+    if(r.any){raw+=r.t;pos+=actMax(a)}else if(settings.blank==='zero')pos+=actMax(a);
+  }
+  if(!pos)return{raw,pos,pct:NaN,grade:NaN,lab:NaN};
+  const b=+settings.base||0,grade=b+(100-b)*raw/pos;
+  return{raw,pos,pct:raw/pos*100,grade,lab:grade*settings.weight/100};
+}
+
+/* ---------- render ---------- */
+function renderTabs(){
+  $('#tabs').innerHTML=sorted().map(([id,s])=>`<button role="tab" data-sec="${esc(id)}" aria-selected="${id===cur}">${esc(s.name)}</button>`).join('')+`<button class="add" id="addSec">+ Section</button>`;
+}
+function renderActs(){
+  const s=sec(),v=curView();
+  $('#acts').innerHTML=s?(s.acts||[]).map(a=>`<button data-view="${esc(a.id)}" aria-pressed="${v===a.id}">${esc(a.title)}</button>`).join('')+`<button data-view="sum" aria-pressed="${v==='sum'}" class="sumb">Summary</button>`:'';
+}
+const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const isRand=a=>!!a&&a.rand!==false;
+function stuList(s,a){
+  const q=query.trim().toLowerCase();
+  const l=(s.students||[]).slice().sort((x,y)=>x.name.localeCompare(y.name));
+  if(isRand(a)){const seed=String(a.seed||a.id);l.sort((x,y)=>hash(seed+x.id)-hash(seed+y.id))}
+  return l.filter(x=>!q||x.name.toLowerCase().includes(q));
+}
+function renderGrid(){
+  const s=sec(),w=$('#wrap'),can=mode!=='loading';
+  ['addStu','addAct','exp','copy','secMenu'].forEach(i=>$('#'+i).disabled=!s||!can);
+  $('#undo').disabled=!undoStack.length;
+  renderActs();$('#ahead').innerHTML='';
+  if(!s){
+    w.innerHTML=can?`<div class="empty"><p>No sections yet. Start with your first class section.</p><button class="pri" id="firstSec">Add a section</button></div>`:`<div class="empty">Loading your activity sheet…</div>`;
+    $('#strip').innerHTML='';$('#note').textContent='';return;
+  }
+  if(!(s.students||[]).length&&!(s.acts||[]).length){
+    w.innerHTML=`<div class="empty"><p>${esc(s.name)} is empty. Paste your class list, then create the first lab activity and its criteria.</p><button class="pri" data-go="addStu">Add students</button> <button data-go="addAct">New activity</button></div>`;
+    $('#strip').innerHTML='';$('#note').textContent='';return;
+  }
+  const a=curAct();
+  if(a)renderActivity(s,a);else renderSummary(s);
+}
+function renderActivity(s,a){
+  const cs=crits(a),max=actMax(a),studs=stuList(s,a),tap=gmode[cur]!=='table',rnd=isRand(a);
+  $('#ahead').innerHTML=`<div class="ah"><div><h2>${esc(a.title)}</h2><p class="sub">${cs.length} criteria · ${esc(max)} points${a.desc?' · '+esc(a.desc):''}</p></div><div class="row left"><div class="seg" role="group" aria-label="Grading view"><button data-gm="tap" aria-pressed="${tap}">Tap to grade</button><button data-gm="table" aria-pressed="${!tap}">Table</button></div><div class="seg" role="group" aria-label="Name order"><button data-ord="rand" aria-pressed="${rnd}">Random order</button><button data-ord="az" aria-pressed="${!rnd}">A–Z</button></div>${rnd?'<button id="shuf">Shuffle again</button>':''}<button id="editAct">Edit activity and criteria</button></div></div>`;
+  if(tap)return renderTap(s,a,cs,max,studs);
+  const head=`<tr><th class="no">#</th><th class="nm">Student</th>${cs.map(c=>`<th class="cr" title="${esc(c.desc||'')}">${esc(c.name)}<small>/ ${esc(c.max)}</small></th>`).join('')}<th>Total<small>/ ${esc(max)}</small></th><th>%</th><th class="fb">Feedback</th></tr>`;
+  const body=studs.map((p,i)=>{
+    const c=cell(s,p.id,a.id);
+    return `<tr data-s="${esc(p.id)}"><td class="no">${i+1}</td><td class="nm">${esc(p.name)}<button class="rm" data-rm="${esc(p.id)}" title="Remove student" aria-label="Remove ${esc(p.name)}">×</button></td>${cs.map((k,j)=>{const v=c[k.id];return `<td class="sc"><input inputmode="decimal" autocomplete="off" data-k="${esc(k.id)}" data-r="${i}" data-c="${j}" value="${v==null?'':esc(v)}" class="${v>k.max?'over':''}" aria-label="${esc(p.name)}, ${esc(k.name)}"></td>`}).join('')}${actOut(s,p,a)}<td class="sc fb"><input class="note" data-k="note" data-r="${i}" data-c="${cs.length}" value="${esc(c.note||'')}" maxlength="300" aria-label="${esc(p.name)}, feedback"></td></tr>`;
+  }).join('');
+  $('#wrap').innerHTML=`<table><thead>${head}</thead><tbody>${body||`<tr><td colspan="${cs.length+5}" class="out">${(s.students||[]).length?'No students match.':'Add students to start scoring.'}</td></tr>`}</tbody><tfoot>${actFoot(s,a)}</tfoot></table>`;
+  $('#note').textContent='Type a score and press Enter to move down to the next student. Arrow keys move between criteria. A blank cell means not yet scored; type 0 for work not done.';
+  actStrip(s,a);
+}
+function renderTap(s,a,cs,max,studs){
+  actStrip(s,a);
+  if(!studs.length){$('#wrap').innerHTML=`<div class="empty">${(s.students||[]).length?'No students match.':'Add students to start scoring.'}</div>`;$('#note').textContent='';return}
+  let sid=curStu[cur];
+  if(!studs.some(p=>p.id===sid))sid=(studs.find(p=>!actScore(s,p.id,a).done)||studs[0]).id;
+  curStu[cur]=sid;
+  const idx=studs.findIndex(p=>p.id===sid),p=studs[idx],c=cell(s,sid,a.id),r=actScore(s,sid,a),lv=levels();
+  const crit=cs.map(k=>{
+    const v=c[k.id];
+    const opts=lv.map(l=>({l:l.name,p:Math.round(k.max*l.pct/100*2)/2}));
+    if(!opts.some(o=>o.p===0))opts.push({l:'None',p:0});
+    return `<div class="crit"><div class="cn2"><b>${esc(k.name)}</b><span>${isNum(v)?fmt(v,2):'–'} / ${esc(k.max)}</span></div><div class="lvs">${opts.map(o=>`<button class="lv" data-k="${esc(k.id)}" data-p="${o.p}" aria-pressed="${isNum(v)&&v===o.p}">${esc(o.l)}<small>${fmt(o.p,1)} pts</small></button>`).join('')}</div></div>`;
+  }).join('');
+  const list=studs.map(q=>{const x=actScore(s,q.id,a);return `<button class="sl" data-stu="${esc(q.id)}" aria-current="${q.id===sid}"><span>${esc(q.name)}</span><b class="${x.any&&!x.done?'part':''}">${x.any?fmt(x.t,2):''}${x.done?' ✓':''}</b></button>`}).join('');
+  $('#wrap').innerHTML=`<div class="tap"><section class="card"><div class="ch"><div><span class="hint">Student ${idx+1} of ${studs.length}</span><h3>${esc(p.name)}</h3></div><div class="tt"><b>${r.any?fmt(r.t,2):'–'}</b><span>/ ${esc(max)}${r.any?' · '+fmt(r.t/max*100)+'%':''}</span></div></div>${crit}<label class="fbl">Feedback<textarea id="tnote" maxlength="300" data-sid="${esc(sid)}">${esc(c.note||'')}</textarea></label><div class="row"><button data-step="-1" ${idx?'':'disabled'}>Previous</button><span class="sp"></span><button class="pri" data-step="1" ${idx<studs.length-1?'':'disabled'}>Next student</button></div></section><nav class="slist" aria-label="Students">${list}</nav></div>`;
+  $('#note').textContent='Tap a level for each criterion. Tap it again to clear. Use Table view to type exact points instead.';
+}
+function setScore(sid,a,k,v,merge){
+  const apply=x=>{
+    x.scores=x.scores||{};x.scores[sid]=x.scores[sid]||{};
+    let c=x.scores[sid][a.id];if(isNum(c))c={_:c};if(!c||typeof c!=='object')c={};
+    if(v==null)delete c[k];else c[k]=v;
+    x.scores[sid][a.id]=c;
+  };
+  if(merge){apply(sec());queueSave(cur)}else change(cur,apply);
+}
+function actOut(s,p,a){
+  const r=actScore(s,p.id,a),max=actMax(a);
+  return `<td class="out tot ${r.any&&!r.done?'part':''}" title="${r.any&&!r.done?'Some criteria not scored yet':''}">${r.any?fmt(r.t,2):'–'}</td><td class="out">${r.any?fmt(r.t/max*100):'–'}</td>`;
+}
+function actFoot(s,a){
+  const studs=s.students||[];
+  const cells=crits(a).map(k=>{const vals=studs.map(p=>cell(s,p.id,a.id)[k.id]).filter(isNum);return `<td>avg ${fmt(vals.length?vals.reduce((x,y)=>x+y,0)/vals.length:NaN)}</td>`}).join('');
+  const tots=studs.map(p=>actScore(s,p.id,a)).filter(r=>r.any).map(r=>r.t);
+  return `<tr><td></td><td class="nm">Class average</td>${cells}<td>${fmt(tots.length?tots.reduce((x,y)=>x+y,0)/tots.length:NaN)}</td><td colspan="2"></td></tr>`;
+}
+function actStrip(s,a){
+  const studs=s.students||[],max=actMax(a);
+  const rs=studs.map(p=>actScore(s,p.id,a));
+  const done=rs.filter(r=>r.done).length,part=rs.filter(r=>r.any&&!r.done).length;
+  const sc=rs.filter(r=>r.any).map(r=>r.t/max*100);
+  const avg=sc.length?sc.reduce((x,y)=>x+y,0)/sc.length:NaN;
+  const low=sc.filter(x=>x<settings.passing).length;
+  strip([[`${done}/${studs.length}`,'students fully scored'],[part,'partly scored'],[Number.isFinite(avg)?fmt(avg)+'%':'–','class average'],[low,`below ${settings.passing}%`,low?'warn':'']]);
+}
+function strip(items){$('#strip').innerHTML=items.map(([b,t,c])=>`<div class="${c||''}"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}
+function renderSummary(s){
+  const acts=s.acts||[],studs=stuList(s);
+  $('#ahead').innerHTML=`<div class="ah"><div><h2>Summary</h2><p class="sub">Activity totals and the lab share of the final grade (${esc(settings.weight)}%).</p></div></div>`;
+  const head=`<tr><th class="no">#</th><th class="nm">Student</th>${acts.map(a=>`<th class="cr link" data-view="${esc(a.id)}">${esc(a.title)}<small>/ ${actMax(a)}</small></th>`).join('')}<th>Total</th><th>%</th><th>Grade</th><th>Lab (${esc(settings.weight)}%)</th><th>Remark</th></tr>`;
+  const body=studs.map((p,i)=>{
+    const r=calc(s,p),pass=Number.isFinite(r.grade)?(r.grade>=settings.passing?'Passed':'Below'):'';
+    return `<tr><td class="no">${i+1}</td><td class="nm">${esc(p.name)}</td>${acts.map(a=>{const x=actScore(s,p.id,a);return `<td class="out ${x.any&&!x.done?'part':''}">${x.any?fmt(x.t,2):'–'}</td>`}).join('')}<td class="out">${r.pos?fmt(r.raw,2)+' / '+r.pos:'–'}</td><td class="out">${fmt(r.pct)}</td><td class="out ${pass==='Below'?'fail':''}">${fmt(r.grade)}</td><td class="out lab">${fmt(r.lab,2)}</td><td class="out ${pass==='Below'?'fail':''}">${pass}</td></tr>`;
+  }).join('');
+  $('#wrap').innerHTML=`<table><thead>${head}</thead><tbody>${body||`<tr><td colspan="${acts.length+7}" class="out">No students yet.</td></tr>`}</tbody></table>`;
+  $('#note').textContent='Click an activity heading to score it. Totals in grey are only partly scored.';
+  const rs=(s.students||[]).map(p=>calc(s,p)).filter(r=>Number.isFinite(r.grade));
+  const avg=rs.length?rs.reduce((x,r)=>x+r.grade,0)/rs.length:NaN,below=rs.filter(r=>r.grade<settings.passing).length;
+  strip([[(s.students||[]).length,'students'],[acts.length,'lab activities'],[fmt(avg),'class average grade'],[below,`below ${settings.passing}`,below?'warn':'']]);
+}
+function render(){renderTabs();renderGrid()}
+function patchRow(sid){
+  const s=sec(),a=curAct(),p=(s.students||[]).find(x=>x.id===sid),tr=document.querySelector(`tr[data-s="${CSS.escape(sid)}"]`);
+  if(!a||!p||!tr)return;
+  const tot=tr.querySelector('.tot');tot.nextElementSibling.remove();tot.insertAdjacentHTML('afterend',actOut(s,p,a));tot.remove();
+  const tf=document.querySelector('tfoot');if(tf)tf.innerHTML=actFoot(s,a);
+  actStrip(s,a);
+}
+
+/* ---------- persistence ---------- */
+function snapshot(id){undoStack.push({id,body:JSON.stringify(sections[id]??null)});if(undoStack.length>50)undoStack.shift();$('#undo').disabled=false}
+function change(id,fn,now){snapshot(id);fn(sections[id]);queueSave(id,now)}
+function queueSave(id,now){dirty.add(id);status('Saving…');clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),now?0:600)}
+async function flush(id){
+  if(saving.has(id))return;
+  dirty.delete(id);saving.add(id);
+  try{
+    if(mode==='db'){
+      const body=sections[id];
+      if(body)await db.doc('sections/'+id).set(JSON.parse(JSON.stringify(body)));
+      else await db.doc('sections/'+id).delete();
+    }else{try{localStorage.setItem(LS,JSON.stringify({sections,settings}))}catch(e){}}
+    saving.delete(id);
+    if(dirty.has(id))return flush(id);
+    status(mode==='db'?'All changes saved':window.AndroidBridge?'Saved on this phone':'Saved in this browser only');
+  }catch(e){
+    saving.delete(id);dirty.add(id);
+    status(e&&e.code==='quota_exceeded'?'Storage is full: remove an old section':'Not saved yet, retrying…',true);
+    if(!(e&&(e.code==='invalid_argument'||e.code==='quota_exceeded')))setTimeout(()=>flush(id),3000+Math.random()*2000);
+  }
+}
+async function saveSettings(){
+  if(mode==='db'){try{await db.doc('settings/main').set({...settings});status('All changes saved')}catch(e){status('Settings not saved',true)}}
+  else{try{localStorage.setItem(LS,JSON.stringify({sections,settings}))}catch(e){}}
+}
+
+/* ---------- dialogs ---------- */
+function dialog(html,onOk,onExtra,setup){
+  const d=$('#dlg'),f=$('#dform');
+  f.innerHTML=html;
+  f.onsubmit=ev=>{
+    const b=ev.submitter;
+    if(b&&b.value==='cancel')return;
+    ev.preventDefault();
+    if(b&&b.value==='extra'){onExtra&&onExtra(f);d.close();return}
+    if(b&&b.value==='local')return;
+    if(onOk(f)!==false)d.close();
+  };
+  setup&&setup(f);
+  d.showModal();
+  const first=f.querySelector('input,textarea');if(first)first.focus();
+}
+const btns=(ok,extra)=>`<div class="row">${extra?`<button value="extra" class="red" formnovalidate>${extra}</button><span class="sp"></span>`:''}<button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">${ok}</button></div>`;
+
+function newSection(name){
+  const id=uid();
+  sections[id]={name,created:Date.now(),students:[],acts:[],scores:{}};
+  undoStack.push({id,body:'null'});
+  cur=id;queueSave(id,true);render();
+  try{localStorage.setItem(LS+'-cur',cur)}catch(e){}
+}
+function askSection(){dialog(`<h2>New section</h2><label>Section name<input name="n" required placeholder="e.g. BSA 1-A"></label>${btns('Create')}`,f=>{const n=f.elements.n.value.trim();if(!n)return false;newSection(n)})}
+function sectionMenu(){
+  const s=sec();if(!s)return;
+  dialog(`<h2>Section</h2><label>Name<input name="n" required value="${esc(s.name)}"></label>
+  ${sorted().length>1&&(s.acts||[]).length?`<label>Copy this section's activities and criteria to<select name="to"><option value="">Don't copy</option>${sorted().filter(([id])=>id!==cur).map(([id,x])=>`<option value="${esc(id)}">${esc(x.name)}</option>`).join('')}</select></label>`:''}
+  <p class="hint">Deleting removes this section's students and scores. You can undo right after.</p>${btns('Save','Delete section')}`,
+  f=>{
+    const n=f.elements.n.value.trim();if(!n)return false;
+    if(n!==s.name){change(cur,x=>x.name=n,true)}
+    const to=f.elements.to&&f.elements.to.value;
+    if(to&&sections[to]){
+      const have=new Set((sections[to].acts||[]).map(a=>a.title.toLowerCase()));
+      const add=s.acts.filter(a=>!have.has(a.title.toLowerCase())).map(a=>({...JSON.parse(JSON.stringify(a)),id:uid()}));
+      change(to,x=>{x.acts=(x.acts||[]).concat(add)},true);
+      toast(`${add.length} activit${add.length===1?'y':'ies'} copied to ${sections[to].name}`);
+    }
+    render();
+  },
+  ()=>{const id=cur;snapshot(id);delete sections[id];cur=sorted()[0]?.[0]||null;queueSave(id,true);render();toast('Section deleted. Undo to bring it back.')});
+}
+function addStudents(){
+  dialog(`<h2>Add students</h2><label>One name per line (paste from your class list)<textarea name="t" required placeholder="Dela Cruz, Juan&#10;Santos, Maria"></textarea></label><p class="hint">Write Last name, First name so the list sorts alphabetically. Duplicates are skipped.</p>${btns('Add')}`,
+  f=>{
+    const s=sec(),have=new Set((s.students||[]).map(x=>x.name.toLowerCase()));
+    const names=f.elements.t.value.split(/\r?\n/).map(x=>x.replace(/\t/g,' ').trim()).filter(Boolean).filter(n=>{const k=n.toLowerCase();if(have.has(k))return false;have.add(k);return true});
+    if(!names.length){toast('No new names to add');return}
+    change(cur,x=>{x.students=(x.students||[]).concat(names.map(n=>({id:uid(),name:n.slice(0,120)})))});
+    renderGrid();toast(`${names.length} student${names.length>1?'s':''} added`);
+  });
+}
+const critRow=(c={})=>`<div class="crow" data-id="${esc(c.id||'')}"><input class="cn" placeholder="Criterion" value="${esc(c.name||'')}" aria-label="Criterion name"><input class="cm" inputmode="decimal" placeholder="Pts" value="${esc(c.max??'')}" aria-label="Points"><button type="button" class="rm cdel" aria-label="Remove criterion">×</button></div>`;
+function actDialog(a){
+  const isNew=!a, s=sec();
+  const list=a?crits(a):DEF_CRIT.map(([name,max])=>({name,max}));
+  dialog(`<h2>${isNew?'New lab activity':'Edit activity'}</h2>
+  <label>Title<input name="t" required value="${esc(a?.title||'Lab Activity '+((s.acts||[]).length+1))}"></label>
+  <label>Short description (optional)<input name="d" value="${esc(a?.desc||'')}" maxlength="160"></label>
+  <div><b class="lbl">Criteria and points</b><div id="clist">${list.map(critRow).join('')}</div>
+  <div class="row left"><button type="button" id="cadd">+ Criterion</button><span class="sp"></span><span id="ctot" class="hint"></span></div></div>
+  ${isNew?'<p class="hint">These starter criteria are a guess. Rename them, change the points, or remove any.</p>':'<p class="hint">Removing a criterion also removes the scores given for it.</p>'}
+  ${btns(isNew?'Create':'Save',isNew?'':'Delete activity')}`,
+  f=>{
+    const t=f.elements.t.value.trim();
+    const rows=[...f.querySelectorAll('.crow')].map(r=>({id:r.dataset.id||uid(),name:r.querySelector('.cn').value.trim().slice(0,60),max:parseFloat(r.querySelector('.cm').value)})).filter(c=>c.name||Number.isFinite(c.max));
+    if(!t||!rows.length||rows.some(c=>!c.name||!(c.max>0))){toast('Give a title and each criterion a name and points above 0');return false}
+    let newId;
+    change(cur,x=>{
+      x.acts=x.acts||[];
+      if(isNew){newId=uid();x.acts.push({id:newId,title:t.slice(0,80),desc:f.elements.d.value.trim(),crit:rows})}
+      else{
+        const y=x.acts.find(z=>z.id===a.id);if(!y)return;
+        if(!y.crit){const old=rows.find(r=>r.id==='_');if(old)old.id=uid();for(const sid in x.scores){const v=x.scores[sid][a.id];if(isNum(v)&&old)x.scores[sid][a.id]={[old.id]:v}}}
+        y.title=t.slice(0,80);y.desc=f.elements.d.value.trim();y.crit=rows;delete y.max;
+        const keep=new Set(rows.map(r=>r.id).concat('note'));
+        for(const sid in x.scores){const c=x.scores[sid][a.id];if(c&&typeof c==='object')for(const k in c)if(!keep.has(k))delete c[k]}
+      }
+    });
+    if(newId)view[cur]=newId;
+    renderGrid();
+    const inp=document.querySelector('tbody input[data-r="0"][data-c="0"]');inp&&inp.focus();
+  },
+  ()=>{change(cur,x=>{x.acts=x.acts.filter(z=>z.id!==a.id);for(const k in x.scores)delete x.scores[k][a.id]});renderGrid();toast('Activity deleted. Undo to bring it back.')},
+  f=>{
+    const tot=()=>{const n=[...f.querySelectorAll('.cm')].reduce((x,i)=>x+(parseFloat(i.value)||0),0);f.querySelector('#ctot').textContent=`Total: ${fmt(n,2)} points`};
+    f.addEventListener('input',tot);tot();
+    f.querySelector('#cadd').onclick=()=>{f.querySelector('#clist').insertAdjacentHTML('beforeend',critRow());f.querySelector('#clist .crow:last-child .cn').focus()};
+    f.querySelector('#clist').onclick=e=>{const b=e.target.closest('.cdel');if(b){b.parentElement.remove();tot()}};
+  });
+}
+function settingsDlg(){
+  dialog(`<h2>Settings</h2>
+  <label>Lab weight in the final grade (%)<input name="w" inputmode="decimal" value="${esc(settings.weight)}"></label>
+  <label>Grade formula (Summary)<select name="b"><option value="0"${+settings.base===0?' selected':''}>Straight percentage (score ÷ total × 100)</option><option value="50"${+settings.base===50?' selected':''}>Base 50 (50 + 50 × score ÷ total)</option><option value="60"${+settings.base===60?' selected':''}>Base 60 (60 + 40 × score ÷ total)</option></select></label>
+  <label>Grading levels for tap buttons (name = % of the criterion's points)<input name="lv" value="${esc(levels().map(l=>l.name+' = '+l.pct).join(', '))}"></label>
+  <label>Passing mark (%)<input name="p" inputmode="decimal" value="${esc(settings.passing)}"></label>
+  <label>Activities with no scores yet<select name="k"><option value="skip"${settings.blank==='skip'?' selected':''}>Not yet graded, leave out of the total</option><option value="zero"${settings.blank==='zero'?' selected':''}>Count as 0</option></select></label>
+  <p class="hint">These apply to every section.</p>
+  <div class="bk"><b class="lbl">Backup</b><p class="hint">Save all sections, students and scores to a file, or bring them back from one.</p><div class="row left"><button type="button" id="bkSave">Save backup file</button><button type="button" id="bkLoad">Restore from backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
+  ${btns('Save')}`,
+  f=>{
+    const w=parseFloat(f.elements.w.value),p=parseFloat(f.elements.p.value);
+    if(!(w>0&&w<=100)||!(p>=0&&p<=100)){toast('Use numbers from 0 to 100');return false}
+    const lvs=f.elements.lv.value.split(',').map(x=>{const m=x.split('=');return {name:(m[0]||'').trim().slice(0,24),pct:parseFloat(m[1])}}).filter(l=>l.name&&l.pct>=0&&l.pct<=100);
+    if(!lvs.length){toast('Write levels like Excellent = 100, Good = 75');return false}
+    settings={weight:w,base:+f.elements.b.value,passing:p,blank:f.elements.k.value,levels:lvs};saveSettings();renderGrid();
+  },null,f=>{
+    f.querySelector('#bkSave').onclick=()=>{
+      const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      saveFile(`BAT151-activity-sheet-backup-${stamp}.json`,JSON.stringify({app:'bat151-activity-sheet',version:1,saved:d.toISOString(),sections,settings}),'application/json');
+    };
+    const fi=f.querySelector('#bkFile');
+    f.querySelector('#bkLoad').onclick=()=>fi.click();
+    fi.onchange=async()=>{
+      const file=fi.files[0];if(!file)return;
+      let d;try{d=JSON.parse(await file.text())}catch(e){toast('That file is not a backup');return}
+      if(!d||d.app!=='bat151-activity-sheet'||typeof d.sections!=='object'){toast('That file is not a backup from this sheet');return}
+      const n=Object.keys(d.sections).length;
+      $('#dlg').close();
+      dialog(`<h2>Restore backup?</h2><p class="hint">This replaces everything on this sheet with the ${n} section${n===1?'':'s'} in the backup file. You can undo right after, one section at a time.</p>${btns('Restore')}`,()=>{
+        for(const id of Object.keys(sections))if(!d.sections[id]){snapshot(id);delete sections[id];queueSave(id,true)}
+        for(const [id,body] of Object.entries(d.sections)){if(!body||typeof body!=='object')continue;snapshot(id);sections[id]=JSON.parse(JSON.stringify(body));queueSave(id,true)}
+        if(d.settings&&typeof d.settings==='object'){settings={...settings,...d.settings};saveSettings()}
+        cur=null;pickCur();render();toast('Backup restored');
+      });
+    };
+  });
+}
+async function saveFile(filename,text,mime){
+  filename=filename.replace(/[^\w.-]+/g,'_');
+  if(window.AndroidBridge){try{toast(AndroidBridge.saveFile(filename,text,mime||'text/plain'))}catch(e){toast('File was not saved')}return}
+  try{
+    const dl=await claude.use('downloads');
+    if(!dl){toast('Saving files is not available here');return}
+    await dl.save({filename,data:text});
+  }catch(e){toast('File was not saved')}
+}
+
+/* ---------- export ---------- */
+function rows(){
+  const s=sec(),a=curAct(),studs=stuList(s,a);
+  if(a){
+    const cs=crits(a),max=actMax(a);
+    const out=[['#','Student',...cs.map(c=>`${c.name} (/${c.max})`),`Total (/${max})`,'%','Feedback']];
+    studs.forEach((p,i)=>{const c=cell(s,p.id,a.id),r=actScore(s,p.id,a);out.push([i+1,p.name,...cs.map(k=>c[k.id]??''),r.any?fmt(r.t,2):'',r.any?fmt(r.t/max*100):'',c.note||''])});
+    return {name:a.title,out};
+  }
+  const acts=s.acts||[];
+  const out=[['#','Student',...acts.map(a=>`${a.title} (/${actMax(a)})`),'Total','Possible','%','Grade',`Lab (${settings.weight}%)`,'Remark']];
+  studs.forEach((p,i)=>{const r=calc(s,p);out.push([i+1,p.name,...acts.map(a=>{const x=actScore(s,p.id,a);return x.any?fmt(x.t,2):''}),fmt(r.raw,2),r.pos||'',fmt(r.pct),fmt(r.grade),fmt(r.lab,2),Number.isFinite(r.grade)?(r.grade>=settings.passing?'Passed':'Below'):''])});
+  return {name:'Summary',out};
+}
+async function exportCsv(){
+  const {name,out}=rows();
+  const csv=out.map(r=>r.map(c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
+  saveFile(`BAT151-${sec().name}-${name}.csv`,'\ufeff'+csv,'text/csv');
+}
+async function copyTable(){
+  const tsv=rows().out.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+  if(window.AndroidBridge){try{AndroidBridge.copy(tsv);toast('Copied. Paste into Excel or Google Sheets.')}catch(e){toast('Copy failed')}return}
+  try{await navigator.clipboard.writeText(tsv);toast('Copied. Paste into Excel or Google Sheets.')}catch(e){toast('Copy was blocked by the browser')}
+}
+function undo(){
+  const u=undoStack.pop();if(!u)return;
+  const body=JSON.parse(u.body);
+  if(body){sections[u.id]=body;cur=u.id}else{delete sections[u.id];if(!sections[cur])cur=sorted()[0]?.[0]||null}
+  queueSave(u.id,true);render();toast('Undone');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  if(e.target.closest('dialog'))return;
+  const t=e.target.closest('button,th[data-view]');if(!t)return;
+  if(t.dataset.sec){cur=t.dataset.sec;query='';$('#q').value='';try{localStorage.setItem(LS+'-cur',cur)}catch(_){}render();return}
+  if(t.dataset.view){view[cur]=t.dataset.view;renderGrid();return}
+  if(t.dataset.gm){gmode[cur]=t.dataset.gm;renderGrid();return}
+  if(t.dataset.ord){const a=curAct();if(a&&isRand(a)!==(t.dataset.ord==='rand')){change(cur,x=>{const y=x.acts.find(z=>z.id===a.id);y.rand=t.dataset.ord==='rand'},true);renderGrid()}return}
+  if(t.id==='shuf'){const a=curAct();if(a){change(cur,x=>{x.acts.find(z=>z.id===a.id).seed=uid()},true);curStu[cur]=null;renderGrid();toast('Names shuffled')}return}
+  if(t.dataset.stu){curStu[cur]=t.dataset.stu;renderGrid();$('.card')?.scrollIntoView({block:'nearest'});return}
+  if(t.dataset.step){const studs=stuList(sec(),curAct()),i=studs.findIndex(p=>p.id===curStu[cur])+(+t.dataset.step);if(studs[i]){curStu[cur]=studs[i].id;renderGrid();$('.card')?.scrollIntoView({block:'nearest'})}return}
+  if(t.matches('.lv')){const a=curAct(),sid=curStu[cur],k=t.dataset.k,p=+t.dataset.p;lastEditKey=null;setScore(sid,a,k,t.getAttribute('aria-pressed')==='true'?null:p);renderGrid();const n=document.querySelector(`.lv[data-k="${CSS.escape(k)}"][data-p="${p}"]`);n&&n.focus();return}
+  if(t.id==='addSec'||t.id==='firstSec')return askSection();
+  if(t.id==='editAct')return actDialog(curAct());
+  if(t.dataset.go)return $('#'+t.dataset.go).click();
+  if(t.dataset.rm){
+    const p=sec().students.find(x=>x.id===t.dataset.rm);
+    dialog(`<h2>Remove student?</h2><p class="hint">${esc(p.name)} and all their scores will be removed from ${esc(sec().name)}. You can undo right after.</p>${btns('Remove')}`,()=>{change(cur,x=>{x.students=x.students.filter(z=>z.id!==p.id);delete x.scores[p.id]});renderGrid()});
+    return;
+  }
+  ({addStu:addStudents,addAct:()=>actDialog(),secMenu:sectionMenu,setBtn:settingsDlg,exp:exportCsv,copy:copyTable,undo}[t.id]||(()=>{}))();
+});
+let lastEditKey=null;
+document.addEventListener('input',e=>{
+  const i=e.target;
+  if(i.id==='q'){query=i.value;renderGrid();return}
+  if(i.id==='tnote'){const a=curAct();if(!a)return;const sid=i.dataset.sid,key=sid+'|'+a.id+'|note';setScore(sid,a,'note',i.value.slice(0,300)||null,lastEditKey===key);lastEditKey=key;return}
+  if(!i.matches('#wrap td.sc input'))return;
+  const s=sec(),a=curAct();if(!a)return;
+  const sid=i.closest('tr').dataset.s,k=i.dataset.k;
+  let v;
+  if(k==='note'){v=i.value.slice(0,300)||null}
+  else{
+    const raw=i.value.trim();v=raw===''?null:parseFloat(raw);
+    if(raw!==''&&!Number.isFinite(v)){i.classList.add('over');return}
+    const c=crits(a).find(x=>x.id===k);i.classList.toggle('over',v!=null&&v>c.max);
+  }
+  const key=sid+'|'+a.id+'|'+k;
+  setScore(sid,a,k,v,lastEditKey===key);lastEditKey=key;
+  if(k!=='note')patchRow(sid);
+});
+document.addEventListener('focusout',e=>{
+  if(e.target.matches('#wrap td.sc input,#tnote')){lastEditKey=null;setTimeout(()=>{if(pendingRender&&!document.activeElement?.matches('#wrap input,#tnote,dialog *')){pendingRender=false;render()}},0)}
+});
+$('#dlg').addEventListener('close',()=>{if(pendingRender){pendingRender=false;render()}});
+document.addEventListener('keydown',e=>{
+  const i=e.target;
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!i.matches('input,textarea')){e.preventDefault();undo();return}
+  if(!i.matches('#wrap td.sc input'))return;
+  const r=+i.dataset.r,c=+i.dataset.c;let nr=r,nc=c;
+  if(e.key==='Enter')nr=r+(e.shiftKey?-1:1);
+  else if(e.key==='ArrowDown')nr=r+1;
+  else if(e.key==='ArrowUp')nr=r-1;
+  else if(e.key==='ArrowLeft'&&i.selectionStart===0&&i.selectionEnd===0)nc=c-1;
+  else if(e.key==='ArrowRight'&&i.selectionStart===i.value.length)nc=c+1;
+  else return;
+  const n=document.querySelector(`#wrap td.sc input[data-r="${nr}"][data-c="${nc}"]`);
+  if(n){e.preventDefault();n.focus();n.select()}else if(e.key==='Enter'){e.preventDefault();i.blur()}
+});
+document.addEventListener('focusin',e=>{if(e.target.matches('#wrap td.sc input:not(.note)'))e.target.select()});
+
+/* ---------- boot ---------- */
+function pickCur(){
+  if(cur&&sections[cur])return;
+  let saved=null;try{saved=localStorage.getItem(LS+'-cur')}catch(e){}
+  cur=saved&&sections[saved]?saved:(sorted()[0]?.[0]||null);
+}
+function localFallback(){
+  mode='local';
+  try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){sections=d.sections||{};settings={...settings,...d.settings}}}catch(e){}
+  pickCur();render();status(window.AndroidBridge?'Saved on this phone':'Saved in this browser only',!window.AndroidBridge);
+}
+render();
+(async()=>{
+  if(window.AndroidBridge)return localFallback();
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(!db)return localFallback();
+  let first=true;
+  const timer=setTimeout(()=>{if(first)status('Can’t reach saved scores yet…',true)},10000);
+  const busy=()=>document.activeElement?.matches('#wrap td.sc input,#tnote,dialog *');
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists){settings={...settings,...s.data()};if(busy())pendingRender=true;else renderGrid()}},()=>{});
+  db.collection('sections').onSnapshot(snap=>{
+    if(snap.metadata.fromCache&&first&&snap.empty)return;
+    const seen=new Set();
+    for(const d of snap.docs){
+      seen.add(d.id);
+      if(dirty.has(d.id)||saving.has(d.id)||d.metadata.hasPendingWrites)continue;
+      sections[d.id]=JSON.parse(JSON.stringify(d.data()));
+    }
+    if(!snap.metadata.fromCache)for(const id of Object.keys(sections))if(!seen.has(id)&&!dirty.has(id)&&!saving.has(id))delete sections[id];
+    if(!snap.metadata.fromCache&&first){first=false;clearTimeout(timer);status('All changes saved')}
+    mode='db';pickCur();
+    if(busy())pendingRender=true;else render();
+  },e=>{clearTimeout(timer);status('Saved scores can’t be reached right now',true);if(mode==='loading')localFallback()});
+})();
+}
+</script>
+</body>
+</html>
