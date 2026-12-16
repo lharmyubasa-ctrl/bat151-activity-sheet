@@ -145,6 +145,15 @@ dialog .row.left{border-top:0;padding-top:0;margin-top:0}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) 80px 36px;gap:6px;margin-bottom:6px;align-items:center}
 .bk{border-top:1px solid var(--line);padding-top:14px}
 .crow .rm{float:none;min-height:40px;opacity:1}
+small.tl{display:block;font-size:11px;color:var(--mute);font-weight:500}
+small.rt{display:inline-block;font-size:11px;color:var(--red);font-weight:600}
+td small.rt{display:block}
+.tries{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.try{display:grid;place-content:center;gap:1px;min-height:52px;font-weight:600;background:var(--soft);box-shadow:none}
+.try small{font-weight:500;color:var(--mute);font-size:12px}.try small.f{color:var(--red)}
+.try[aria-pressed=true]{background:var(--goldSoft);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+button.ghost{color:var(--mute);box-shadow:none}
+.warnline{margin:0;color:var(--red);font-weight:600;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--bar);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 8px 24px rgb(0 0 0/.25)}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast,button{transition:none}}
@@ -206,7 +215,7 @@ let sections={};
 const DEF_LV=[{name:'Excellent',pct:100},{name:'Good',pct:75},{name:'Fair',pct:50},{name:'Poor',pct:25}];
 let settings={weight:40,base:0,passing:75,blank:'skip',levels:DEF_LV};
 const levels=()=>Array.isArray(settings.levels)&&settings.levels.length?settings.levels:DEF_LV;
-let gmode={}, curStu={};
+let gmode={}, curStu={}, selTry={};
 let cur=null, view={}, query='', undoStack=[];
 const dirty=new Set(), saving=new Set(), timers={};
 let pendingRender=false;
@@ -221,12 +230,27 @@ const sorted=()=>Object.entries(sections).sort((a,b)=>(a[1].created||0)-(b[1].cr
 const sec=()=>sections[cur];
 const crits=a=>a.crit&&a.crit.length?a.crit:[{id:'_',name:'Score',max:a.max||0}];
 const actMax=a=>crits(a).reduce((x,c)=>x+(+c.max||0),0);
-function cell(s,sid,aid){const v=((s.scores||{})[sid]||{})[aid];if(isNum(v))return{_:v};return v&&typeof v==='object'?v:{}}
+const MAXTRY=3;
+function rawCell(s,sid,aid){const v=((s.scores||{})[sid]||{})[aid];if(isNum(v))return{_:v};return v&&typeof v==='object'?v:{}}
+function tries(s,sid,aid){const r=rawCell(s,sid,aid),base={...r};delete base.tries;return [base,...(Array.isArray(r.tries)?r.tries:[])]}
+function cell(s,sid,aid,i){const t=tries(s,sid,aid);return t[i==null?t.length-1:Math.min(i,t.length-1)]||{}}
+const caps=()=>Array.isArray(settings.caps)&&settings.caps.length?settings.caps:[100,90,75];
+const capOf=(a,i)=>actMax(a)*(caps()[Math.min(i||0,caps().length-1)]??100)/100;
+function trySc(a,c,i){let t=0,n=0;for(const k of crits(a)){if(isNum(c[k.id])){t+=c[k.id];n++}}const cap=capOf(a,i);return{t:Math.min(t,cap),raw:t,capped:t>cap,cap,n,done:n===crits(a).length,any:n>0,note:c.note||''}}
+const failed=(a,r)=>r.done&&r.t/actMax(a)*100<settings.passing;
 function actScore(s,sid,a){
-  const c=cell(s,sid,a.id);let t=0,n=0;
-  for(const k of crits(a)){if(isNum(c[k.id])){t+=c[k.id];n++}}
-  return {t,n,done:n===crits(a).length,any:n>0,note:c.note||''};
+  const ts=tries(s,sid,a.id).map((c,i)=>trySc(a,c,i));
+  const got=ts.map((r,i)=>({...r,i})).filter(r=>r.any);
+  const rule=settings.tryRule||'best';
+  let pick;
+  if(!got.length)pick={...ts[0],i:0};
+  else if(rule==='latest')pick=got[got.length-1];
+  else if(rule==='average')pick={...got[got.length-1],t:got.reduce((x,r)=>x+r.t,0)/got.length,i:-1};
+  else pick=got.reduce((b,r)=>r.t>b.t?r:b);
+  const last=ts[ts.length-1];
+  return {...pick,count:ts.length,lastFailed:failed(a,last),needRetake:failed(a,last)&&ts.length<MAXTRY};
 }
+const tryLabel=r=>r.count>1?(r.i<0?'avg of '+r.count+' tries':'Try '+(r.i+1)):'';
 function curView(){const s=sec();if(!s)return null;let v=view[cur];if(v!=='sum'&&!(s.acts||[]).some(a=>a.id===v))v=(s.acts||[])[0]?.id||'sum';view[cur]=v;return v}
 const curAct=()=>{const v=curView();return v&&v!=='sum'?sec().acts.find(a=>a.id===v):null};
 
@@ -293,29 +317,36 @@ function renderTap(s,a,cs,max,studs){
   let sid=curStu[cur];
   if(!studs.some(p=>p.id===sid))sid=(studs.find(p=>!actScore(s,p.id,a).done)||studs[0]).id;
   curStu[cur]=sid;
-  const idx=studs.findIndex(p=>p.id===sid),p=studs[idx],c=cell(s,sid,a.id),r=actScore(s,sid,a),lv=levels();
+  const idx=studs.findIndex(p=>p.id===sid),p=studs[idx],r=actScore(s,sid,a),lv=levels();
+  const ts=tries(s,sid,a.id),tkey=cur+'|'+sid+'|'+a.id;
+  let sel=selTry[tkey];if(sel==null||sel>=ts.length)sel=ts.length-1;selTry[tkey]=sel;
+  const c=ts[sel],cr=trySc(a,c,sel),lastR=trySc(a,ts[ts.length-1],ts.length-1);
+  const showTries=ts.length>1||failed(a,lastR);
+  const triesHtml=showTries?`<div class="tries">${ts.map((x,i)=>{const q=trySc(a,x,i);return `<button class="try" data-try="${i}" aria-pressed="${i===sel}">Try ${i+1}<small class="${failed(a,q)?'f':''}">${q.any?fmt(q.t,2)+' pts'+(q.capped?' (capped)':'')+(failed(a,q)?' · failed':q.done?' · passed':''):'not scored'}</small></button>`}).join('')}${ts.length<MAXTRY&&failed(a,lastR)?`<button class="pri" id="retake">Start Try ${ts.length+1} (retake, max ${fmt(capOf(a,ts.length),2)})</button>`:''}${ts.length>1&&sel===ts.length-1?`<button id="rmTry" class="ghost">Remove Try ${ts.length}</button>`:''}</div>${ts.length>=MAXTRY&&failed(a,lastR)?`<p class="warnline">Failed all ${MAXTRY} tries.</p>`:''}`:'';
   const crit=cs.map(k=>{
     const v=c[k.id];
     const opts=lv.map(l=>({l:l.name,p:Math.round(k.max*l.pct/100*2)/2}));
     if(!opts.some(o=>o.p===0))opts.push({l:'None',p:0});
     return `<div class="crit"><div class="cn2"><b>${esc(k.name)}</b><span>${isNum(v)?fmt(v,2):'–'} / ${esc(k.max)}</span></div><div class="lvs">${opts.map(o=>`<button class="lv" data-k="${esc(k.id)}" data-p="${o.p}" aria-pressed="${isNum(v)&&v===o.p}">${esc(o.l)}<small>${fmt(o.p,1)} pts</small></button>`).join('')}</div></div>`;
   }).join('');
-  const list=studs.map(q=>{const x=actScore(s,q.id,a);return `<button class="sl" data-stu="${esc(q.id)}" aria-current="${q.id===sid}"><span>${esc(q.name)}</span><b class="${x.any&&!x.done?'part':''}">${x.any?fmt(x.t,2):''}${x.done?' ✓':''}</b></button>`}).join('');
-  $('#wrap').innerHTML=`<div class="tap"><section class="card"><div class="ch"><div><span class="hint">Student ${idx+1} of ${studs.length}</span><h3>${esc(p.name)}</h3></div><div class="tt"><b>${r.any?fmt(r.t,2):'–'}</b><span>/ ${esc(max)}${r.any?' · '+fmt(r.t/max*100)+'%':''}</span></div></div>${crit}<label class="fbl">Feedback<textarea id="tnote" maxlength="300" data-sid="${esc(sid)}">${esc(c.note||'')}</textarea></label><div class="row"><button data-step="-1" ${idx?'':'disabled'}>Previous</button><span class="sp"></span><button class="pri" data-step="1" ${idx<studs.length-1?'':'disabled'}>Next student</button></div></section><nav class="slist" aria-label="Students">${list}</nav></div>`;
+  const list=studs.map(q=>{const x=actScore(s,q.id,a);return `<button class="sl" data-stu="${esc(q.id)}" aria-current="${q.id===sid}"><span>${esc(q.name)}</span><b class="${x.any&&!x.done?'part':''}">${x.needRetake?'<small class="rt">retake</small> ':''}${x.any?fmt(x.t,2):''}${x.done&&!x.needRetake?' ✓':''}</b></button>`}).join('');
+  $('#wrap').innerHTML=`<div class="tap"><section class="card"><div class="ch"><div><span class="hint">Student ${idx+1} of ${studs.length}</span><h3>${esc(p.name)}</h3></div><div class="tt"><b>${r.any?fmt(r.t,2):'–'}</b><span>/ ${esc(max)}${r.any?' · '+fmt(r.t/max*100)+'%':''}${r.count>1?' · counts '+esc(tryLabel(r)):''}</span></div></div>${triesHtml}${ts.length>1?`<p class="hint">Scoring Try ${sel+1}: ${cr.any?fmt(cr.raw,2):'0'} points${cr.capped?', capped to '+fmt(cr.cap,2):''}. Highest score allowed on this try: ${fmt(cr.cap,2)} of ${esc(max)} (${esc(caps()[Math.min(sel,caps().length-1)])}%).</p>`:''}${crit}<label class="fbl">Feedback${ts.length>1?' (Try '+(sel+1)+')':''}<textarea id="tnote" maxlength="300" data-sid="${esc(sid)}" data-try="${sel}">${esc(c.note||'')}</textarea></label><div class="row"><button data-step="-1" ${idx?'':'disabled'}>Previous</button><span class="sp"></span><button class="pri" data-step="1" ${idx<studs.length-1?'':'disabled'}>Next student</button></div></section><nav class="slist" aria-label="Students">${list}</nav></div>`;
   $('#note').textContent='Tap a level for each criterion. Tap it again to clear. Use Table view to type exact points instead.';
 }
-function setScore(sid,a,k,v,merge){
+function setScore(sid,a,k,v,merge,ti){
   const apply=x=>{
     x.scores=x.scores||{};x.scores[sid]=x.scores[sid]||{};
     let c=x.scores[sid][a.id];if(isNum(c))c={_:c};if(!c||typeof c!=='object')c={};
-    if(v==null)delete c[k];else c[k]=v;
+    const n=1+(Array.isArray(c.tries)?c.tries.length:0),i=ti==null||ti>=n?n-1:ti;
+    const t=i===0?c:c.tries[i-1];
+    if(v==null)delete t[k];else t[k]=v;
     x.scores[sid][a.id]=c;
   };
   if(merge){apply(sec());queueSave(cur)}else change(cur,apply);
 }
 function actOut(s,p,a){
   const r=actScore(s,p.id,a),max=actMax(a);
-  return `<td class="out tot ${r.any&&!r.done?'part':''}" title="${r.any&&!r.done?'Some criteria not scored yet':''}">${r.any?fmt(r.t,2):'–'}</td><td class="out">${r.any?fmt(r.t/max*100):'–'}</td>`;
+  return `<td class="out tot ${r.any&&!r.done?'part':''}" title="${r.any&&!r.done?'Some criteria not scored yet':''}">${r.any?fmt(r.t,2):'–'}${r.count>1?`<small class="tl">${esc(tryLabel(r))}</small>`:''}${r.needRetake?'<small class="rt">needs retake</small>':''}</td><td class="out">${r.any?fmt(r.t/max*100):'–'}</td>`;
 }
 function actFoot(s,a){
   const studs=s.students||[];
@@ -329,8 +360,8 @@ function actStrip(s,a){
   const done=rs.filter(r=>r.done).length,part=rs.filter(r=>r.any&&!r.done).length;
   const sc=rs.filter(r=>r.any).map(r=>r.t/max*100);
   const avg=sc.length?sc.reduce((x,y)=>x+y,0)/sc.length:NaN;
-  const low=sc.filter(x=>x<settings.passing).length;
-  strip([[`${done}/${studs.length}`,'students fully scored'],[part,'partly scored'],[Number.isFinite(avg)?fmt(avg)+'%':'–','class average'],[low,`below ${settings.passing}%`,low?'warn':'']]);
+  const low=sc.filter(x=>x<settings.passing).length,rt=rs.filter(r=>r.needRetake).length;
+  strip([[`${done}/${studs.length}`,'students fully scored'],[part,'partly scored'],[Number.isFinite(avg)?fmt(avg)+'%':'–','class average'],[low,`below ${settings.passing}%`,low?'warn':''],[rt,'need a retake',rt?'warn':'']]);
 }
 function strip(items){$('#strip').innerHTML=items.map(([b,t,c])=>`<div class="${c||''}"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}
 function renderSummary(s){
@@ -339,7 +370,7 @@ function renderSummary(s){
   const head=`<tr><th class="no">#</th><th class="nm">Student</th>${acts.map(a=>`<th class="cr link" data-view="${esc(a.id)}">${esc(a.title)}<small>/ ${actMax(a)}</small></th>`).join('')}<th>Total</th><th>%</th><th>Grade</th><th>Lab (${esc(settings.weight)}%)</th><th>Remark</th></tr>`;
   const body=studs.map((p,i)=>{
     const r=calc(s,p),pass=Number.isFinite(r.grade)?(r.grade>=settings.passing?'Passed':'Below'):'';
-    return `<tr><td class="no">${i+1}</td><td class="nm">${esc(p.name)}</td>${acts.map(a=>{const x=actScore(s,p.id,a);return `<td class="out ${x.any&&!x.done?'part':''}">${x.any?fmt(x.t,2):'–'}</td>`}).join('')}<td class="out">${r.pos?fmt(r.raw,2)+' / '+r.pos:'–'}</td><td class="out">${fmt(r.pct)}</td><td class="out ${pass==='Below'?'fail':''}">${fmt(r.grade)}</td><td class="out lab">${fmt(r.lab,2)}</td><td class="out ${pass==='Below'?'fail':''}">${pass}</td></tr>`;
+    return `<tr><td class="no">${i+1}</td><td class="nm">${esc(p.name)}</td>${acts.map(a=>{const x=actScore(s,p.id,a);return `<td class="out ${x.any&&!x.done?'part':''}">${x.any?fmt(x.t,2):'–'}${x.count>1?`<small class="tl">${esc(tryLabel(x))}</small>`:''}</td>`}).join('')}<td class="out">${r.pos?fmt(r.raw,2)+' / '+r.pos:'–'}</td><td class="out">${fmt(r.pct)}</td><td class="out ${pass==='Below'?'fail':''}">${fmt(r.grade)}</td><td class="out lab">${fmt(r.lab,2)}</td><td class="out ${pass==='Below'?'fail':''}">${pass}</td></tr>`;
   }).join('');
   $('#wrap').innerHTML=`<table><thead>${head}</thead><tbody>${body||`<tr><td colspan="${acts.length+7}" class="out">No students yet.</td></tr>`}</tbody></table>`;
   $('#note').textContent='Click an activity heading to score it. Totals in grey are only partly scored.';
@@ -482,6 +513,8 @@ function settingsDlg(){
   <label>Lab weight in the final grade (%)<input name="w" inputmode="decimal" value="${esc(settings.weight)}"></label>
   <label>Grade formula (Summary)<select name="b"><option value="0"${+settings.base===0?' selected':''}>Straight percentage (score ÷ total × 100)</option><option value="50"${+settings.base===50?' selected':''}>Base 50 (50 + 50 × score ÷ total)</option><option value="60"${+settings.base===60?' selected':''}>Base 60 (60 + 40 × score ÷ total)</option></select></label>
   <label>Grading levels for tap buttons (name = % of the criterion's points)<input name="lv" value="${esc(levels().map(l=>l.name+' = '+l.pct).join(', '))}"></label>
+  <label>When a student retakes, which try counts<select name="tr"><option value="best"${(settings.tryRule||'best')==='best'?' selected':''}>Best try</option><option value="latest"${settings.tryRule==='latest'?' selected':''}>Latest try</option><option value="average"${settings.tryRule==='average'?' selected':''}>Average of all tries</option></select></label>
+  <label>Highest score allowed per try, as % of the activity total (Try 1, Try 2, Try 3)<input name="cp" value="${esc(caps().join(', '))}"></label>
   <label>Passing mark (%)<input name="p" inputmode="decimal" value="${esc(settings.passing)}"></label>
   <label>Activities with no scores yet<select name="k"><option value="skip"${settings.blank==='skip'?' selected':''}>Not yet graded, leave out of the total</option><option value="zero"${settings.blank==='zero'?' selected':''}>Count as 0</option></select></label>
   <p class="hint">These apply to every section.</p>
@@ -492,7 +525,9 @@ function settingsDlg(){
     if(!(w>0&&w<=100)||!(p>=0&&p<=100)){toast('Use numbers from 0 to 100');return false}
     const lvs=f.elements.lv.value.split(',').map(x=>{const m=x.split('=');return {name:(m[0]||'').trim().slice(0,24),pct:parseFloat(m[1])}}).filter(l=>l.name&&l.pct>=0&&l.pct<=100);
     if(!lvs.length){toast('Write levels like Excellent = 100, Good = 75');return false}
-    settings={weight:w,base:+f.elements.b.value,passing:p,blank:f.elements.k.value,levels:lvs};saveSettings();renderGrid();
+    const cps=f.elements.cp.value.split(',').map(x=>parseFloat(x)).filter(x=>x>0&&x<=100).slice(0,3);
+    if(!cps.length){toast('Write ceilings like 100, 90, 75');return false}
+    settings={weight:w,base:+f.elements.b.value,passing:p,blank:f.elements.k.value,levels:lvs,tryRule:f.elements.tr.value,caps:cps};saveSettings();renderGrid();
   },null,f=>{
     f.querySelector('#bkSave').onclick=()=>{
       const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -530,8 +565,8 @@ function rows(){
   const s=sec(),a=curAct(),studs=stuList(s,a);
   if(a){
     const cs=crits(a),max=actMax(a);
-    const out=[['#','Student',...cs.map(c=>`${c.name} (/${c.max})`),`Total (/${max})`,'%','Feedback']];
-    studs.forEach((p,i)=>{const c=cell(s,p.id,a.id),r=actScore(s,p.id,a);out.push([i+1,p.name,...cs.map(k=>c[k.id]??''),r.any?fmt(r.t,2):'',r.any?fmt(r.t/max*100):'',c.note||''])});
+    const out=[['#','Student',...cs.map(c=>`${c.name} (/${c.max})`),`Total (/${max})`,'%','Tries','Counted','Result','Feedback']];
+    studs.forEach((p,i)=>{const r=actScore(s,p.id,a),c=cell(s,p.id,a.id,r.i<0?null:r.i);out.push([i+1,p.name,...cs.map(k=>c[k.id]??''),r.any?fmt(r.t,2):'',r.any?fmt(r.t/max*100):'',r.count,r.count>1?tryLabel(r):'',r.done?(r.t/max*100>=settings.passing?'Passed':r.needRetake?'Needs retake':'Failed'):'',c.note||''])});
     return {name:a.title,out};
   }
   const acts=s.acts||[];
@@ -567,7 +602,12 @@ document.addEventListener('click',e=>{
   if(t.id==='shuf'){const a=curAct();if(a){change(cur,x=>{x.acts.find(z=>z.id===a.id).seed=uid()},true);curStu[cur]=null;renderGrid();toast('Names shuffled')}return}
   if(t.dataset.stu){curStu[cur]=t.dataset.stu;renderGrid();$('.card')?.scrollIntoView({block:'nearest'});return}
   if(t.dataset.step){const studs=stuList(sec(),curAct()),i=studs.findIndex(p=>p.id===curStu[cur])+(+t.dataset.step);if(studs[i]){curStu[cur]=studs[i].id;renderGrid();$('.card')?.scrollIntoView({block:'nearest'})}return}
-  if(t.matches('.lv')){const a=curAct(),sid=curStu[cur],k=t.dataset.k,p=+t.dataset.p;lastEditKey=null;setScore(sid,a,k,t.getAttribute('aria-pressed')==='true'?null:p);renderGrid();const n=document.querySelector(`.lv[data-k="${CSS.escape(k)}"][data-p="${p}"]`);n&&n.focus();return}
+  if(t.dataset.try){const a=curAct();selTry[cur+'|'+curStu[cur]+'|'+a.id]=+t.dataset.try;renderGrid();return}
+  if(t.id==='retake'||t.id==='rmTry'){
+    const a=curAct(),sid=curStu[cur],add=t.id==='retake';
+    change(cur,x=>{x.scores=x.scores||{};x.scores[sid]=x.scores[sid]||{};let c=x.scores[sid][a.id];if(isNum(c))c={_:c};if(!c||typeof c!=='object')c={};c.tries=Array.isArray(c.tries)?c.tries:[];if(add){if(c.tries.length<MAXTRY-1)c.tries.push({})}else c.tries.pop();if(!c.tries.length)delete c.tries;x.scores[sid][a.id]=c},true);
+    selTry[cur+'|'+sid+'|'+a.id]=null;renderGrid();toast(add?'Retake started. Score the new try.':'Try removed. Undo to bring it back.');return}
+  if(t.matches('.lv')){const a=curAct(),sid=curStu[cur],k=t.dataset.k,p=+t.dataset.p;lastEditKey=null;setScore(sid,a,k,t.getAttribute('aria-pressed')==='true'?null:p,false,selTry[cur+'|'+sid+'|'+a.id]);renderGrid();const n=document.querySelector(`.lv[data-k="${CSS.escape(k)}"][data-p="${p}"]`);n&&n.focus();return}
   if(t.id==='addSec'||t.id==='firstSec')return askSection();
   if(t.id==='editAct')return actDialog(curAct());
   if(t.dataset.go)return $('#'+t.dataset.go).click();
@@ -582,7 +622,7 @@ let lastEditKey=null;
 document.addEventListener('input',e=>{
   const i=e.target;
   if(i.id==='q'){query=i.value;renderGrid();return}
-  if(i.id==='tnote'){const a=curAct();if(!a)return;const sid=i.dataset.sid,key=sid+'|'+a.id+'|note';setScore(sid,a,'note',i.value.slice(0,300)||null,lastEditKey===key);lastEditKey=key;return}
+  if(i.id==='tnote'){const a=curAct();if(!a)return;const sid=i.dataset.sid,ti=+i.dataset.try,key=sid+'|'+a.id+'|note|'+ti;setScore(sid,a,'note',i.value.slice(0,300)||null,lastEditKey===key,ti);lastEditKey=key;return}
   if(!i.matches('#wrap td.sc input'))return;
   const s=sec(),a=curAct();if(!a)return;
   const sid=i.closest('tr').dataset.s,k=i.dataset.k;
