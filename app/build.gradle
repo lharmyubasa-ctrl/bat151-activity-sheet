@@ -6,9 +6,23 @@ android {
         applicationId 'ph.bat151.activitysheet'
         minSdk 26
         targetSdk 34
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '1.3'
     }
-    buildTypes { release { minifyEnabled false } }
+    def ks = System.getenv('KEYSTORE_FILE')
+    signingConfigs {
+        fixed {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'bat151'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug { if (ks) signingConfig signingConfigs.fixed }
+        release { minifyEnabled false; if (ks) signingConfig signingConfigs.fixed }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

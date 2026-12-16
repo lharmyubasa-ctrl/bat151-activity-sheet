@@ -17,7 +17,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build debug APK
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/bat151.keystore"; echo "KEYSTORE_FILE=$RUNNER_TEMP/bat151.keystore" >> "$GITHUB_ENV"; echo "SIGNED=yes" >> "$GITHUB_ENV"; fi
+      - name: Build APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: gradle assembleDebug --no-daemon
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk BAT151-Activity-Sheet.apk
@@ -26,6 +33,7 @@ jobs:
           name: BAT151-Activity-Sheet
           path: BAT151-Activity-Sheet.apk
       - name: Publish release
+        if: env.SIGNED == 'yes'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
