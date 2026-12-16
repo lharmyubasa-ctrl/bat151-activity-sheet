@@ -144,6 +144,8 @@ dialog .row.left{border-top:0;padding-top:0;margin-top:0}
 .lbl{font-size:13px;display:block;margin-bottom:8px;color:var(--mute)}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) 80px 36px;gap:6px;margin-bottom:6px;align-items:center}
 .bk{border-top:1px solid var(--line);padding-top:14px}
+.chk{display:flex!important;align-items:center;gap:10px;font-size:15px!important;color:var(--ink)!important;font-weight:500!important}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--green)}
 .crow .rm{float:none;min-height:40px;opacity:1}
 small.tl{display:block;font-size:11px;color:var(--mute);font-weight:500}
 small.rt{display:inline-block;font-size:11px;color:var(--red);font-weight:600}
@@ -251,7 +253,7 @@ function actScore(s,sid,a){
   return {...pick,count:ts.length,lastFailed:failed(a,last),needRetake:failed(a,last)&&ts.length<MAXTRY};
 }
 const tryLabel=r=>r.count>1?(r.i<0?'avg of '+r.count+' tries':'Try '+(r.i+1)):'';
-function curView(){const s=sec();if(!s)return null;let v=view[cur];if(v!=='sum'&&!(s.acts||[]).some(a=>a.id===v))v=(s.acts||[])[0]?.id||'sum';view[cur]=v;return v}
+function curView(){const s=sec();if(!s)return null;const o=view[cur];let v=o;if(v!=='sum'&&!(s.acts||[]).some(a=>a.id===v))v=(s.acts||[])[0]?.id||'sum';if(v!=='sum'||o==='sum')view[cur]=v;return v}
 const curAct=()=>{const v=curView();return v&&v!=='sum'?sec().acts.find(a=>a.id===v):null};
 
 /* ---------- grading math (summary) ---------- */
@@ -432,6 +434,19 @@ function dialog(html,onOk,onExtra,setup){
 }
 const btns=(ok,extra)=>`<div class="row">${extra?`<button value="extra" class="red" formnovalidate>${extra}</button><span class="sp"></span>`:''}<button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">${ok}</button></div>`;
 
+const sameAct=(x,a)=>(x.acts||[]).find(z=>(a.lid&&z.lid===a.lid)||z.title.trim().toLowerCase()===a.title.trim().toLowerCase());
+const others=()=>sorted().filter(([id])=>id!==cur);
+function copyOne(fromId,aid,toId){
+  const a=(sections[fromId].acts||[]).find(z=>z.id===aid);if(!a||sameAct(sections[toId],a))return 0;
+  const c=JSON.parse(JSON.stringify(a));c.id=uid();c.lid=a.lid||a.id;delete c.seed;
+  change(toId,x=>{x.acts=(x.acts||[]).concat(c)},true);return 1;
+}
+function copyActs(fromId,toId){
+  const src=sections[fromId];if(!src||!sections[toId])return 0;
+  const add=(src.acts||[]).filter(a=>!sameAct(sections[toId],a)).map(a=>{const c=JSON.parse(JSON.stringify(a));c.id=uid();c.lid=a.lid||a.id;delete c.seed;return c});
+  if(add.length)change(toId,x=>{x.acts=(x.acts||[]).concat(add)},true);
+  return add.length;
+}
 function newSection(name){
   const id=uid();
   sections[id]={name,created:Date.now(),students:[],acts:[],scores:{}};
@@ -439,7 +454,11 @@ function newSection(name){
   cur=id;queueSave(id,true);render();
   try{localStorage.setItem(LS+'-cur',cur)}catch(e){}
 }
-function askSection(){dialog(`<h2>New section</h2><label>Section name<input name="n" required placeholder="e.g. BSA 1-A"></label>${btns('Create')}`,f=>{const n=f.elements.n.value.trim();if(!n)return false;newSection(n)})}
+function askSection(){
+  const withActs=sorted().filter(([,x])=>(x.acts||[]).length);
+  dialog(`<h2>New section</h2><label>Section name<input name="n" required placeholder="e.g. BSA 1-A"></label>${withActs.length?`<label>Copy lab activities and criteria from<select name="from"><option value="">Don't copy, start empty</option>${withActs.map(([id,x],i)=>`<option value="${esc(id)}"${i===withActs.length-1?' selected':''}>${esc(x.name)} (${(x.acts||[]).length} activities)</option>`).join('')}</select></label>`:''}${btns('Create')}`,
+  f=>{const n=f.elements.n.value.trim();if(!n)return false;const from=f.elements.from&&f.elements.from.value;newSection(n);if(from){const k=copyActs(from,cur);render();if(k)toast(`${k} activit${k===1?'y':'ies'} copied with their criteria`)}});
+}
 function sectionMenu(){
   const s=sec();if(!s)return;
   dialog(`<h2>Section</h2><label>Name<input name="n" required value="${esc(s.name)}"></label>
@@ -479,23 +498,32 @@ function actDialog(a){
   <div><b class="lbl">Criteria and points</b><div id="clist">${list.map(critRow).join('')}</div>
   <div class="row left"><button type="button" id="cadd">+ Criterion</button><span class="sp"></span><span id="ctot" class="hint"></span></div></div>
   ${isNew?'<p class="hint">These starter criteria are a guess. Rename them, change the points, or remove any.</p>':'<p class="hint">Removing a criterion also removes the scores given for it.</p>'}
+  ${others().length?`<label class="chk"><input type="checkbox" name="all" checked>${isNew?`Also add this activity to the other ${others().length} section${others().length===1?'':'s'}`:`Apply these changes to this activity in all sections`}</label>`:''}
   ${btns(isNew?'Create':'Save',isNew?'':'Delete activity')}`,
   f=>{
     const t=f.elements.t.value.trim();
     const rows=[...f.querySelectorAll('.crow')].map(r=>({id:r.dataset.id||uid(),name:r.querySelector('.cn').value.trim().slice(0,60),max:parseFloat(r.querySelector('.cm').value)})).filter(c=>c.name||Number.isFinite(c.max));
     if(!t||!rows.length||rows.some(c=>!c.name||!(c.max>0))){toast('Give a title and each criterion a name and points above 0');return false}
-    let newId;
+    let newId;const all=f.elements.all&&f.elements.all.checked;const oldA=a?{...a}:null;
     change(cur,x=>{
       x.acts=x.acts||[];
-      if(isNew){newId=uid();x.acts.push({id:newId,title:t.slice(0,80),desc:f.elements.d.value.trim(),crit:rows})}
+      if(isNew){newId=uid();x.acts.push({id:newId,lid:newId,title:t.slice(0,80),desc:f.elements.d.value.trim(),crit:rows})}
       else{
         const y=x.acts.find(z=>z.id===a.id);if(!y)return;
         if(!y.crit){const old=rows.find(r=>r.id==='_');if(old)old.id=uid();for(const sid in x.scores){const v=x.scores[sid][a.id];if(isNum(v)&&old)x.scores[sid][a.id]={[old.id]:v}}}
-        y.title=t.slice(0,80);y.desc=f.elements.d.value.trim();y.crit=rows;delete y.max;
+        y.title=t.slice(0,80);y.desc=f.elements.d.value.trim();y.crit=rows;delete y.max;if(!y.lid)y.lid=y.id;
         const keep=new Set(rows.map(r=>r.id).concat('note'));
         for(const sid in x.scores){const c=x.scores[sid][a.id];if(c&&typeof c==='object')for(const k in c)if(!keep.has(k))delete c[k]}
       }
     });
+    let synced=0;
+    if(all){
+      for(const [id] of others()){
+        if(isNew){synced+=copyOne(cur,newId,id)}
+        else{const m=sameAct(sections[id],oldA);if(m){synced++;change(id,x=>{const y=x.acts.find(z=>z.id===m.id);const keepIds=new Set(rows.map(r=>r.id));const oldIds=(y.crit||[]).map(c=>c.id);const tc=y.crit||[],oc=(oldA.crit||[]),used=new Set();const mapped=rows.map(r=>{let m=tc.find(c=>c.id===r.id&&!used.has(c.id))||tc.find(c=>!used.has(c.id)&&c.name.trim().toLowerCase()===r.name.trim().toLowerCase());if(!m){const j=oc.findIndex(c=>c.id===r.id);if(j>=0&&tc[j]&&!used.has(tc[j].id))m=tc[j]}const id=m?m.id:r.id;used.add(id);return {...r,id}});y.title=t.slice(0,80);y.desc=f.elements.d.value.trim();y.crit=mapped;y.lid=oldA.lid||oldA.id;delete y.max;const keep=new Set(mapped.map(r=>r.id).concat('note'));for(const sid in x.scores||{}){const c=x.scores[sid][y.id];if(c&&typeof c==='object'){for(const k in c)if(k!=='tries'&&!keep.has(k))delete c[k];for(const tr of c.tries||[])for(const k in tr)if(!keep.has(k))delete tr[k]}}},true)}}
+      }
+      if(synced)toast(isNew?`Added to ${synced} other section${synced===1?'':'s'}`:`Updated in ${synced} other section${synced===1?'':'s'}`);
+    }
     if(newId)view[cur]=newId;
     renderGrid();
     const inp=document.querySelector('tbody input[data-r="0"][data-c="0"]');inp&&inp.focus();
