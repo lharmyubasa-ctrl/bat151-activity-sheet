@@ -213,7 +213,7 @@ const isNum=v=>typeof v==='number'&&Number.isFinite(v);
 let db=null, mode='loading';
 let sections={};
 const DEF_LV=[{name:'Excellent',pct:100},{name:'Good',pct:75},{name:'Fair',pct:50},{name:'Poor',pct:25}];
-let settings={weight:40,base:0,passing:75,blank:'skip',levels:DEF_LV};
+let settings={weight:40,base:0,passing:50,blank:'skip',levels:DEF_LV};
 const levels=()=>Array.isArray(settings.levels)&&settings.levels.length?settings.levels:DEF_LV;
 let gmode={}, curStu={}, selTry={};
 let cur=null, view={}, query='', undoStack=[];
