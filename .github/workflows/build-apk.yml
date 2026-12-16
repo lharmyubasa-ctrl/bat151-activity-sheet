@@ -17,11 +17,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Restore signing key
+      - name: Use signing key
         env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/bat151.keystore"; echo "KEYSTORE_FILE=$RUNNER_TEMP/bat151.keystore" >> "$GITHUB_ENV"; echo "SIGNED=yes" >> "$GITHUB_ENV"; fi
+          if [ -n "$KEYSTORE_PASSWORD" ]; then echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/app/bat151.keystore" >> "$GITHUB_ENV"; echo "SIGNED=yes" >> "$GITHUB_ENV"; fi
       - name: Build APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

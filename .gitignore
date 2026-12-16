@@ -1,9 +1,0 @@
-.gradle/
-build/
-local.properties
-*.iml
-.idea/
-
-# signing key (kept out of git)
-*.keystore
-signing.properties
