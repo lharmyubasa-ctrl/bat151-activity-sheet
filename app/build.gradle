@@ -14,9 +14,9 @@ android {
         fixed {
             if (ks) {
                 storeFile file(ks)
-                storePassword System.getenv('KEYSTORE_PASSWORD')
+                storePassword System.getenv('KEYSTORE_PASSWORD') + '-bat151'
                 keyAlias 'bat151'
-                keyPassword System.getenv('KEYSTORE_PASSWORD')
+                keyPassword System.getenv('KEYSTORE_PASSWORD') + '-bat151'
             }
         }
     }
