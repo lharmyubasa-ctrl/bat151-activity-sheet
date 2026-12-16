@@ -1,1 +1,9 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+
+# signing password (kept out of git)
+signing.properties
 app/signing.properties
